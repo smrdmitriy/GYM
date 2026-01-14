@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f2ff 100%);
+            color: #333;
+            min-height: 100vh;
+            font-size: 16px;
+            padding-top: 150px; /* Отступ для закрепленного заголовка */
+        }
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(44, 82, 130, 0.15);
+            margin-bottom: 25px;
+            border: 2px solid #2c5282;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .date-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .date-label {
+            font-size: 1.2em;
+            color: #1a365d;
+            font-weight: 600;
+            min-width: 120px;
+        }
+        .date-input {
+            font-size: 1.3em;
+            padding: 10px 15px;
+            border: 2px solid #2c5282;
+            border-radius: 8px;
+            color: #1a365d;
+            font-weight: 500;
+            width: 250px;
+        }
+        .date-input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+        }
+        .program-title {
+            font-size: 2.2em;
+            color: #1a365d;
+            font-weight: bold;
+            text-align: center;
+            margin: 0;
+            padding-top: 10px;
+        }
+        .day {
+            margin-bottom: 35px;
+            border: 2px solid #c5d9f9;
+            padding: 25px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 8px rgba(44, 82, 130, 0.1);
+            font-size: 1.05em;
+        }
+        .day-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c5282;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #90cdf4;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .day-number {
+            background: #2c5282;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+        }
+        .exercise-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .exercise-name {
+            flex: 1;
+            min-width: 350px;
+            font-size: 1.1em;
+        }
+        .highlight {
+            color: #1a365d;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        .reps-info {
+            color: #4a5568;
+            font-size: 1em;
+            background: #f7fafc;
+            padding: 4px 12px;
+            border-radius: 6px;
+            margin-left: 10px;
+            border: 1px solid #e2e8f0;
+            font-weight: 500;
+        }
+        .sets-count {
+            color: #2c5282;
+            font-weight: 600;
+            margin-left: 8px;
+            font-size: 1em;
+        }
+        .sets-container {
+            display: flex;
+            gap: 12px;
+            margin-left: 25px;
+            flex-wrap: wrap;
+        }
+        .set-box {
+            width: 60px;
+            height: 45px;
+            border: 2px solid #2c5282;
+            background-color: white;
+            border-radius: 8px;
+            font-size: 1.1em;
+            color: #1a365d;
+            text-align: center;
+            font-weight: 500;
+            padding: 0;
+        }
+        .set-box:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.3);
+        }
+        .cardio-row {
+            display: flex;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #90cdf4;
+        }
+        .time-input {
+            width: 140px;
+            height: 45px;
+            border: 2px solid #2c5282;
+            background-color: white;
+            border-radius: 8px;
+            margin-left: 25px;
+            padding: 0 15px;
+            font-size: 1.1em;
+            text-align: center;
+            color: #1a365d;
+            font-weight: 500;
+        }
+        .time-input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.3);
+        }
+        .cardio-info {
+            margin-left: 15px;
+            color: #4a5568;
+            font-size: 1em;
+            font-weight: 500;
+        }
+        .warmup-row, .cooldown-row {
+            background: #f0fff4;
+            border-left: 5px solid #48bb78;
+            padding-left: 20px;
+            margin-top: 10px;
+            border-radius: 0 8px 8px 0;
+        }
+        .warmup-row .highlight, .cooldown-row .highlight {
+            color: #276749;
+        }
+        @media print {
+            .header {
+                position: static;
+                margin-bottom: 20px;
+            }
+            body {
+                padding-top: 20px;
+                background: white;
+                font-size: 14px;
+            }
+            .set-box, .time-input, .date-input {
+                border: 1px solid #1a365d;
+                background: white !important;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="date-container">
+        <div class="date-label">📅 Дата тренировки:</div>
+        <input type="text" class="date-input" id="workout-date" placeholder="дд.мм.гггг" value="">
+    </div>
+    <div class="program-title">Программа тренировок (3 дня в неделю)</div>
+</div>
+
+<div class="day">
+    <div class="day-title">
+        <span>День 1: Грудь, Спина, Кор</span>
+        <span class="day-number">День 1</span>
+    </div>
+    
+    <div class="exercise-row warmup-row">
+        <div class="exercise-name">
+            <span class="highlight">Разминка:</span> велотренажер, вращения суставами
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Жим штанги лежа</span>
+            <span class="reps-info">8-10 повторений</span>
+            <span class="sets-count">(4 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Тяга горизонтального блока к поясу</span>
+            <span class="reps-info">10-12 повторений</span>
+            <span class="sets-count">(4 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Жим гантелей на наклонной скамье (30°)</span>
+            <span class="reps-info">10-12 повторений</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Тяга вертикального блока широким хватом</span>
+            <span class="reps-info">10-12 повторений</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Сведение рук в кроссовере (или "Бабочка")</span>
+            <span class="reps-info">12-15 повторений</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Планка на предплечьях</span>
+            <span class="reps-info">30-45 секунд</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="сек" maxlength="4">
+            <input type="text" class="set-box" placeholder="сек" maxlength="4">
+            <input type="text" class="set-box" placeholder="сек" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row cooldown-row">
+        <div class="exercise-name">
+            <span class="highlight">Заминка:</span> Растяжка грудных и широчайших
+        </div>
+    </div>
+</div>
+
+<div class="day">
+    <div class="day-title">
+        <span>День 2: Ноги + Кардио</span>
+        <span class="day-number">День 2</span>
+    </div>
+    
+    <div class="exercise-row warmup-row">
+        <div class="exercise-name">
+            <span class="highlight">Разминка:</span> эллипсоид, динамическая растяжка ног
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Жим ногами в тренажере</span>
+            <span class="reps-info">12-15 повторений</span>
+            <span class="sets-count">(4 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Сгибания ног в тренажере лежа</span>
+            <span class="reps-info">12-15 повторений</span>
+            <span class="sets-count">(4 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Разгибания ног в тренажере</span>
+            <span class="reps-info">12-15 повторений</span>
+            <span class="sets-count">(4 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Статичные выпады с гантелями</span>
+            <span class="reps-info">10-12 повторений (на ногу)</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Подъемы на носки в тренажере</span>
+            <span class="reps-info">15-20 повторений</span>
+            <span class="sets-count">(5 подходов)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="cardio-row">
+        <div class="exercise-name">
+            <span class="highlight">Кардио (НИЗКИЙ пульс)</span>
+            <span class="cardio-info">велотренажер с опорой спины</span>
+            <span class="sets-count">(25 мин)</span>
+        </div>
+        <input type="text" class="time-input" placeholder="мин" maxlength="5">
+    </div>
+    
+    <div class="exercise-row cooldown-row">
+        <div class="exercise-name">
+            <span class="highlight">Заминка:</span> Растяжка ног
+        </div>
+    </div>
+</div>
+
+<div class="day">
+    <div class="day-title">
+        <span>День 3: Плечи, Руки, Пресс</span>
+        <span class="day-number">День 3</span>
+    </div>
+    
+    <div class="exercise-row warmup-row">
+        <div class="exercise-name">
+            <span class="highlight">Разминка:</span> легкое кардио, вращения плечами
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Махи гантелями в стороны в наклоне</span>
+            <span class="reps-info">12-15 повторений (с опорой на скамью)</span>
+            <span class="sets-count">(4 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Тяга штанги к подбородку узким хватом</span>
+            <span class="reps-info">12-15 повторений</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Подъем гантелей перед собой</span>
+            <span class="reps-info">10-12 повторений</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Трицепс на блоке с канатом</span>
+            <span class="reps-info">12-15 повторений</span>
+            <span class="sets-count">(4 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Подъем EZ-штанги на бицепс в «Скамье Скотта»</span>
+            <span class="reps-info">10-12 повторений</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+            <input type="text" class="set-box" placeholder="кг" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Подъем ног в висе (или скручивания на полу)</span>
+            <span class="reps-info">10-15 повторений</span>
+            <span class="sets-count">(3 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="кол-во" maxlength="4">
+            <input type="text" class="set-box" placeholder="кол-во" maxlength="4">
+            <input type="text" class="set-box" placeholder="кол-во" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row">
+        <div class="exercise-name">
+            <span class="highlight">Боковая планка на предплечье</span>
+            <span class="reps-info">15-20 секунд (на сторону)</span>
+            <span class="sets-count">(2 подхода)</span>
+        </div>
+        <div class="sets-container">
+            <input type="text" class="set-box" placeholder="сек" maxlength="4">
+            <input type="text" class="set-box" placeholder="сек" maxlength="4">
+        </div>
+    </div>
+    
+    <div class="exercise-row cooldown-row">
+        <div class="exercise-name">
+            <span class="highlight">Заминка:</span> Растяжка плеч и рук
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Установка текущей даты по умолчанию
+        const today = new Date();
+        const formattedDate = today.toLocaleDateString('ru-RU', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+        const dateInput = document.getElementById('workout-date');
+        dateInput.value = formattedDate;
+        
+        // Сохранение даты
+        dateInput.addEventListener('input', function() {
+            localStorage.setItem('workout-date', this.value);
+        });
+        
+        // Загрузка сохраненной даты
+        const savedDate = localStorage.getItem('workout-date');
+        if (savedDate) {
+            dateInput.value = savedDate;
+        }
+
+        // Загрузка сохраненных данных для упражнений
+        const inputs = document.querySelectorAll('input[type="text"]:not(#workout-date)');
+        inputs.forEach(input => {
+            const exerciseRow = input.closest('.exercise-row, .cardio-row');
+            const dayNumber = input.closest('.day').querySelector('.day-number').textContent;
+            const exerciseName = exerciseRow ? exerciseRow.querySelector('.highlight').textContent.trim() : 'cardio';
+            const setIndex = Array.from(input.parentElement.children).indexOf(input);
+            
+            const key = `${dayNumber}-${exerciseName}-${setIndex}`;
+            const savedValue = localStorage.getItem(key);
+            
+            if (savedValue) {
+                input.value = savedValue;
+            }
+        });
+
+        // Сохранение при вводе
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                const exerciseRow = this.closest('.exercise-row, .cardio-row');
+                const dayNumber = this.closest('.day').querySelector('.day-number').textContent;
+                const exerciseName = exerciseRow ? exerciseRow.querySelector('.highlight').textContent.trim() : 'cardio';
+                const setIndex = Array.from(this.parentElement.children).indexOf(this);
+                
+                const key = `${dayNumber}-${exerciseName}-${setIndex}`;
+                localStorage.setItem(key, this.value);
+            });
+        });
+
+        // Автодобавление единиц измерения
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                const placeholder = this.getAttribute('placeholder');
+                if (this.value.trim() && !this.value.includes(placeholder) && placeholder !== 'кол-во') {
+                    if (!this.value.includes('кг') && !this.value.includes('сек') && !this.value.includes('мин')) {
+                        this.value = this.value + ' ' + placeholder;
+                    }
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
